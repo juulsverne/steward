@@ -4,9 +4,9 @@
 
 A service ticket says “completed.” A newer photo still shows a couch on the sidewalk. Who notices the mismatch, arranges the next step, and checks that the work actually happened?
 
-I built Steward to explore that gap: an agent that investigates community reports, coordinates approved cleanup within a defined budget, and requires evidence of completion before allowing a simulated payment. It is an experiment in giving AI useful responsibility while keeping authority, money, and verification under explicit software rules.
+I built Steward for that gap: an agent that investigates community reports, coordinates approved cleanup within a defined budget, and requires evidence of completion before allowing a simulated payment. The agent gets real responsibility, while authority, money, and verification stay under explicit software rules.
 
-Started for the **AWS Agents for Humans Hackathon**, Good Neighbor Agents track. I did not finish the full hackathon deliverables or submit an entry. The result is a working prototype of one carefully scoped scenario, kept here as a public project and a record of what I built and learned.
+Built in response to the **AWS Agents for Humans Hackathon**, Good Neighbor Agents track. Steward is a working end-to-end prototype of one deliberately scoped scenario: a live Bedrock agent, a policy-enforcing API, persistent state, proof inspection, and five React surfaces, backed by automated tests and dated verification receipts.
 
 [Explore the demo](#explore-the-demo) · [How it works](#how-it-works) · [Run locally](docs/RUNNING.md) · [Architecture](docs/ARCHITECTURE.md)
 
@@ -18,9 +18,9 @@ Started for the **AWS Agents for Humans Hackathon**, Good Neighbor Agents track.
 
 Reporting a problem is only the beginning. Someone still has to connect duplicate observations, decide whether the issue persists, establish who can act, arrange work, and inspect the result. A closed record and a crew's completion claim can both disagree with the physical evidence.
 
-My goal was to explore whether an agent could carry that context across the whole process, including knowing when to wait and when to bring a decision back to a person. I also used the project to learn Strands, Amazon Bedrock, and the practical work of hosting an agent-backed application on AWS.
+Steward tests whether an agent can carry that context across the whole process, including knowing when to wait and when to bring a decision back to a person, without holding authority, money, or verification it should not have. It was also a hands-on way to go deep on Strands Agents, Amazon Bedrock, and the practical work of hosting an agent-backed application on AWS.
 
-The prototype focuses on **one dumped couch in a seeded Chicago neighborhood**. That small scenario makes the consequential decisions visible: conflicting evidence, spending permission, failed proof, human intervention, and eventual resolution.
+The prototype focuses on **one dumped couch in a seeded Chicago neighborhood**. The small scenario is deliberate: it puts every consequential decision on screen, from conflicting evidence and spending permission to failed proof, human intervention, and resolution.
 
 ## A walkthrough in one minute
 
@@ -43,7 +43,7 @@ The scores come from explicit rules over stored evidence and structured image fi
 
 **Without running anything:** the board above and the [full issue-detail screenshot](docs/evaluations/ui/14-issue-1280-light.png) show the saved outcome. The [UI walkthrough](docs/evaluations/2026-09-14-ui-walk.md) includes desktop, mobile, light, and dark screenshots, with the evidence behind each step.
 
-**Hosted sandbox:** the earlier deployment is recorded in the [hosting notes](docs/HOSTING_DECISION.md). Its location refresh is pending; use the screenshots or local guide to explore the updated Loop demo.
+**Hosted deployment:** the EC2 + CloudFront deployment, its costs, and its acceptance evidence are documented in the [hosting notes](docs/HOSTING_DECISION.md). That deployment predates the Loop relocation, so the screenshots and the local guide show the current demo.
 
 **Run a fresh scenario:** follow the [local setup and demo guide](docs/RUNNING.md). Live agent runs require your own AWS Bedrock access and incur inference costs. Offline tests and the scoring harness require no AWS credentials.
 
@@ -71,28 +71,35 @@ The API schedules bounded agent invocations as events arrive. The agent interpre
 | Separate interpretation from scoring | Vision findings feed inspectable rules; the model does not invent prices or award itself permission | [Vision](src/agent/vision.py), [Scoring](src/agent/scoring.py), [Verification](src/agent/verification.py) |
 | Use the same HTTP boundary for agent and app | Policy stays in one service, with typed tools and actor-bound actions | [Agent tools](src/agent/tools), [Frontend](frontend/src) |
 
-The recorded deployment used **EC2 + CloudFront**, retained EBS storage for SQLite and images, and private S3 backups. AgentCore and App Runner were planned but not deployed. The [architecture document](docs/ARCHITECTURE.md) and [hosting decision](docs/HOSTING_DECISION.md) explain the implemented topology and tradeoffs.
+The deployment ran on **EC2 + CloudFront**, with retained EBS storage for SQLite and images and private S3 backups. The [architecture document](docs/ARCHITECTURE.md) and [hosting decision](docs/HOSTING_DECISION.md) explain the implemented topology and the alternatives considered.
 
-## What I built, and where I stopped
+## What shipped
 
 The repository contains the agent workflow, policy-enforcing API, persistent storage, proof inspection, demo driver, and five React surfaces: Operations Board, Issue Detail, Operator Inbox, Crew Form, and Resident intake.
 
-The retained validation is dated **September 14, 2026**, rather than a claim that these checks ran again today:
+Each result below links to its dated receipt from September 13–14, 2026:
 
-- **16/16 local API acceptance criteria** in a repeated live Bedrock workflow. The UI was inspected against the resulting state; this does not establish a fully hand-driven browser run. [Acceptance and UI evidence](docs/evaluations/2026-09-14-ui-walk.md).
-- **706 offline tests passed** on the clean-install candidate. [Clean-install receipt](docs/evaluations/2026-09-14-clean-install.md).
+- **16/16 local API acceptance criteria** in a repeated live Bedrock workflow, with the UI inspected against the resulting state. [Acceptance and UI evidence](docs/evaluations/2026-09-14-ui-walk.md).
+- **Hosted acceptance on EC2 + CloudFront:** criteria 1–15 passed, and state persisted through a service restart and an instance reboot. [Hosted evidence](docs/evaluations/2026-09-14-hosted-acceptance.md).
+- **706 offline tests passed** on the clean-install candidate, none requiring AWS credentials. [Clean-install receipt](docs/evaluations/2026-09-14-clean-install.md).
 - **68 frontend tests passed** for the reviewed UI release. [Release receipt](docs/evaluations/2026-09-14-ui-release.md).
-- **12/12 expected outcomes** in the narrow vision qualification check. This is a fixture-based component check, not a general accuracy benchmark. [Vision report](docs/evaluations/2026-09-13-vision-spike.md).
+- **12/12 expected outcomes** in the vision qualification check, a narrow fixture-based component check rather than a general accuracy benchmark. [Vision report](docs/evaluations/2026-09-13-vision-spike.md).
+- **About $3.75 of Bedrock inference per full couch walk**, measured in CloudWatch across 60 model invocations; image tokens dominate. [Cost measurement](docs/evaluations/2026-09-14-hosted-acceptance.md#acceptance-driver-run).
 
-The broader 22-scenario evaluation, complete browser-driven acceptance, AgentCore integration, and final hackathon submission were unfinished. Hosted acceptance covered criteria 1–15 and persistence through service restart and instance reboot; hosted repeatability, instance replacement, and backup restoration remained unverified. [Hosted evidence](docs/evaluations/2026-09-14-hosted-acceptance.md).
-
-This prototype demonstrates one controlled workflow. It does not establish production reliability, real-world image verification accuracy, or operational impact for a city or neighborhood.
+The scope is deliberate: one seeded scenario, synthetic images, and simulated dispatch and payment. The point was to prove the control loop, not to move real money or authorize real municipal work, so the prototype does not establish production reliability, real-world image verification accuracy, or operational impact for a city or neighborhood.
 
 ## What this project taught me
 
 The most useful part of the build was working out the boundary between an agent's judgment and the system's authority. Choosing to wait, refusing a payment, and resuming after a human decision needed as much care as the successful cleanup path. Persisted records and visible evidence made those choices possible to inspect after the agent finished running.
 
-The next experiment would be broader evaluation on varied cases and images, followed by a fully browser-driven walkthrough. The larger neighborhood-operations concept lives in [VISION.md](docs/VISION.md); it is future direction, not shipped functionality.
+## Next
+
+- **Broader evaluation:** run the [22-scenario evaluation](docs/EVALUATION.md) across varied cases and images beyond the seeded couch.
+- **Browser-driven acceptance:** a complete acceptance walk driven through the UI end to end.
+- **Managed runtime:** move the same agent and tools onto Amazon Bedrock AgentCore.
+- **Hosted hardening:** repeated hosted runs, plus instance-replacement and backup-restore drills.
+
+The larger neighborhood-operations concept lives in [VISION.md](docs/VISION.md); it is future direction, not shipped functionality.
 
 ## Dig into the project
 
@@ -100,7 +107,7 @@ The next experiment would be broader evaluation on varied cases and images, foll
 - [Product requirements](docs/PRD.md): original goals, actors, scope, and policy rules.
 - [Architecture](docs/ARCHITECTURE.md): services, storage, tools, and deployment boundaries.
 - [Model selection](docs/MODEL_SELECTION.md): role-specific model evaluation and qualification gates.
-- [Documentation index](docs/README.md): build plans, evaluation protocols, and dated receipts. Hackathon deadlines and submission checklists are retained as historical context.
+- [Documentation index](docs/README.md): build plans, evaluation protocols, and dated receipts.
 
 ## License and provenance
 
