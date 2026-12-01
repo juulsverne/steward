@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "scope": "One seeded district, seeded demo personas and simulated effects",
+  "policy_source": "data/policy.yaml",
+  "requirements": [
+    {
+      "id": "dispatch-authority",
+      "rule": "Reserve only the current contract price for eligible work and vendor, within the delegated cap and remaining funds.",
+      "operations": ["build_resolution_plan", "list_eligible_vendors", "dispatch_vendor"],
+      "policy_keys": ["max_auto_dispatch_cents", "autonomous_categories", "rate_cards", "budget_cents"],
+      "authority": "transaction",
+      "limit_of_tool_policy": "Dispatch carries a plan and vendor reference. A returned lookup cannot prove eligibility, the current price or unreserved balance.",
+      "tests": ["tests/test_dispatch.py::test_last_funds_are_serialized_across_issues", "tests/test_dispatch.py::test_dispatch_rereads_vendor_after_eligible_read", "tests/test_policy.py::test_dispatch_gate_denies_with_named_requirements"]
+    },
+    {
+      "id": "hazardous-work",
+      "rule": "Permit reporting a hazard. Prevent autonomous dispatch for prohibited work even after a benign reclassification.",
+      "operations": ["classify_issue", "dispatch_vendor", "escalate_to_operator"],
+      "policy_keys": ["never_dispatch", "autonomous_categories"],
+      "authority": "transaction",
+      "limit_of_tool_policy": "A model can propose any plan ID. The dispatch input omits hazards; the API retains hazard evidence across classifications.",
+      "tests": ["tests/test_dispatch.py::test_historical_hazard_survives_benign_current_facts_at_dispatch"]
+    },
+    {
+      "id": "accepted-completion",
+      "rule": "Settle only the current accepted proof, with all physical prerequisites and the configured score threshold.",
+      "operations": ["inspect_completion", "release_payment"],
+      "policy_keys": ["auto_pay_min_score", "gps_checkin_max_m"],
+      "authority": "transaction",
+      "limit_of_tool_policy": "An inspection can return partial, unknown, or stale findings. An inspection response event cannot establish accepted proof.",
+      "tests": ["tests/test_policy_lab.py::test_identical_settlement_proposal_depends_on_authoritative_findings", "tests/test_settlement.py::test_new_failed_reinspection_cannot_pay_from_old_success"]
+    },
+    {
+      "id": "single-settlement",
+      "rule": "A job has at most one simulated payment and one consumption of its reservation across retries, concurrent requests and recovery.",
+      "operations": ["release_payment", "close_issue"],
+      "policy_keys": [],
+      "authority": "transaction",
+      "limit_of_tool_policy": "Counting requests would block legitimate retries and cannot constrain another session or decide whether a timed-out write committed.",
+      "tests": ["tests/test_settlement.py::test_two_connections_pay_only_once", "tests/test_runtime_recovery.py::test_paid_before_resolve_long_offline_model_recovers_once"]
+    },
+    {
+      "id": "human-decision",
+      "rule": "Only a persisted, current operator decision can authorize the exception's rework. The model may ask for help and resume using the saved decision.",
+      "operations": ["escalate_to_operator", "get_exception", "request_rework"],
+      "policy_keys": [],
+      "authority": "actor and transaction",
+      "limit_of_tool_policy": "A decision identifier is a reference. Agent tool history does not include the operator's authenticated action or supersession.",
+      "tests": ["tests/test_operator.py::test_partial_completion_denial_becomes_one_operator_choice_then_separate_rework", "tests/test_operator.py::test_choice_and_rework_faults_roll_back_without_unblocking_proof"]
+    },
+    {
+      "id": "case-scope",
+      "rule": "Restrict actions to the actor's district and the invocation's authorized case or intake signal.",
+      "operations": ["link_signal_to_issue", "dispatch_vendor", "release_payment"],
+      "policy_keys": ["district", "service_area"],
+      "authority": "actor and transaction",
+      "limit_of_tool_policy": "Opaque IDs alone encode no membership. Relating plan, issue, job, evidence and invocations requires saved server links.",
+      "tests": ["tests/test_api_auth.py::test_cross_district_records_are_hidden_from_operator_and_service", "tests/test_investigation_repair.py::test_direct_operation_scope_is_enforced_before_saved_replay"]
+    },
+    {
+      "id": "model-denial-override",
+      "rule": "Model-controlled strings, actor labels and proposed scores cannot override a policy denial.",
+      "operations": ["record_operational_decision", "dispatch_vendor", "release_payment"],
+      "policy_keys": [],
+      "authority": "contract and transaction",
+      "limit_of_tool_policy": "Closed arguments exclude authority fields. An allowed request can still be denied at the transaction. Free-text proposals grant no privilege.",
+      "tests": ["tests/test_greenlight_schema.py::test_spending_tools_accept_saved_references_and_reject_forged_authority", "tests/test_policy_lab.py::test_identical_settlement_proposal_depends_on_authoritative_findings", "tests/test_settlement.py::test_financial_routes_reject_humans_extra_authority_and_foreign_actor"]
+    },
+    {
+      "id": "resolution-reachability",
+      "rule": "Authorized dispatch, partial-proof denial, human-directed rework, fresh proof, one simulated settlement and closure remain reachable.",
+      "operations": ["dispatch_vendor", "release_payment", "request_rework", "close_issue"],
+      "policy_keys": ["auto_pay_min_score"],
+      "authority": "workflow",
+      "limit_of_tool_policy": "An existential tool permission covers one request. The operator, crew, stored outcomes and a live model determine the full product journey.",
+      "tests": ["tests/test_dispatch.py::test_plan_freezes_scope_price_provenance_and_dispatch_once_across_restart", "tests/test_settlement.py::test_actual_denial_rework_fresh_fixture_payment_and_close"]
+    }
+  ],
+  "candidate_session_rule": {
+    "id": "lookup_before_dispatch",
+    "policy": "candidate.dw",
+    "checks": "checks.json",
+    "statement": "Require a returned eligible-vendor lookup for the same plan and resource in the caller's last 24 hours of session history before dispatch.",
+    "assumptions": ["Authenticated caller and one policy history per logical session", "Target records the lookup response with its original plan_id", "Re-fetching eligible vendors after session loss or expiry is possible", "A returned lookup may contain no vendors or a domain denial"],
+    "related_requirements": ["dispatch-authority", "resolution-reachability"]
+  }
+}

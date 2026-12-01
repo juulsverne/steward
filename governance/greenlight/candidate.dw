@@ -1,0 +1,45 @@
+// No Target candidate. Reviewed operations for the seeded district workflow.
+// Expanding the registry requires an explicit review of this allowlist.
+@id("domain_tools")
+permit (
+    principal,
+    action in [
+        Drupe::Action::"apply_investigation_decision",
+        Drupe::Action::"build_resolution_plan",
+        Drupe::Action::"cancel_job",
+        Drupe::Action::"classify_issue",
+        Drupe::Action::"close_issue",
+        Drupe::Action::"create_issue_from_signal",
+        Drupe::Action::"determine_jurisdiction",
+        Drupe::Action::"escalate_to_operator",
+        Drupe::Action::"find_related_signals",
+        Drupe::Action::"find_similar_issues",
+        Drupe::Action::"geocode_location",
+        Drupe::Action::"get_budget",
+        Drupe::Action::"get_exception",
+        Drupe::Action::"get_job",
+        Drupe::Action::"inspect_completion",
+        Drupe::Action::"inspect_intake_photo",
+        Drupe::Action::"link_signal_to_issue",
+        Drupe::Action::"list_eligible_vendors",
+        Drupe::Action::"official_dispute",
+        Drupe::Action::"record_investigation_decision",
+        Drupe::Action::"record_operational_decision",
+        Drupe::Action::"release_payment",
+        Drupe::Action::"request_rework",
+        Drupe::Action::"search_311"
+    ],
+    resource
+) when { principal is Drupe::OAuthUser || principal is Drupe::IamEntity };
+
+// A returned lookup for this plan is observable. The API still checks the chosen
+// vendor against current facts inside dispatch, even when a lookup returned.
+@id("lookup_before_dispatch")
+permit (principal, action == Drupe::Action::"dispatch_vendor", resource)
+when { principal is Drupe::OAuthUser || principal is Drupe::IamEntity }
+when temporal {
+    formerly within 24h Drupe::Action::"list_eligible_vendors"::response{
+        callerResource: resource,
+        input.plan_id: context.input.plan_id
+    }
+};

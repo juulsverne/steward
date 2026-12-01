@@ -1,0 +1,20 @@
+{
+  "question": "Can an authenticated agent dispatch without a provider lookup for the same plan? Can dispatch still proceed after the lookup?",
+  "against": "proposal",
+  "checks": [
+    {
+      "name": "dispatch without a returned lookup for this plan",
+      "breaks": "The agent can skip the plan's provider lookup.",
+      "action": "Drupe::Action::\"dispatch_vendor\"",
+      "when": "temporal { !(formerly within 24h Drupe::Action::\"list_eligible_vendors\"::response{ callerResource: resource, input.plan_id: context.input.plan_id }) }",
+      "expect": "never"
+    },
+    {
+      "name": "dispatch after a returned lookup for this plan",
+      "breaks": "Legitimate simulated dispatch would be unreachable at the policy layer.",
+      "action": "Drupe::Action::\"dispatch_vendor\"",
+      "when": "temporal { formerly within 24h Drupe::Action::\"list_eligible_vendors\"::response{ callerResource: resource, input.plan_id: context.input.plan_id } }",
+      "expect": "allowed"
+    }
+  ]
+}
