@@ -1,0 +1,8 @@
+{
+  "evidence_type": "offline_aws_toolkit_schema_read",
+  "manifest_sha256": "1f98a6fb2f0a9054d58be826991f17ecfb533c2c934adcc0e12e5b8f712516e3",
+  "no_target_tools": 25,
+  "synthetic_gateway_target": "Steward",
+  "projected_domain_actions": 25,
+  "projected_schema_sha256": "e7724531480a35360bfa36e2fe7314f652c7c536f8c798ca8956a561a1e0eba3"
+}

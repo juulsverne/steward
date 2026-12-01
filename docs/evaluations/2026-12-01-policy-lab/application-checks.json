@@ -1,0 +1,289 @@
+{
+  "format_version": 1,
+  "evidence_type": "offline_application_tests",
+  "completed_at": "2026-12-01T18:46:52.515793+00:00",
+  "inputs_sha256": {
+    "governance/greenlight/requirements.json": "7cc56939777a85aa136419312f70b8d4415f6bc32bc5a171f8afa315f7d51844",
+    "data/policy.yaml": "b3d9cfd49a80c87a60d60be856ebe2959a260eb0ebfb5246dcc237a736c7955e",
+    "governance/greenlight/tools.json": "1f98a6fb2f0a9054d58be826991f17ecfb533c2c934adcc0e12e5b8f712516e3"
+  },
+  "requirements": [
+    {
+      "id": "dispatch-authority",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_last_funds_are_serialized_across_issues",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_rereads_vendor_after_eligible_read[updates0]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_rereads_vendor_after_eligible_read[updates1]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_rereads_vendor_after_eligible_read[updates2]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_rereads_vendor_after_eligible_read[updates3]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_rereads_vendor_after_eligible_read[updates4]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides0-expected_unmet0]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides1-expected_unmet1]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides2-expected_unmet2]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides3-expected_unmet3]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides4-expected_unmet4]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides5-expected_unmet5]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides6-expected_unmet6]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides7-expected_unmet7]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_dispatch_gate_denies_with_named_requirements[overrides8-expected_unmet8]",
+          "file": "tests/test_policy.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "hazardous-work",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_historical_hazard_survives_benign_current_facts_at_dispatch[False]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_historical_hazard_survives_benign_current_facts_at_dispatch[True]",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "accepted-completion",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_identical_settlement_proposal_depends_on_authoritative_findings",
+          "file": "tests/test_policy_lab.py",
+          "status": "passed",
+          "observed_decisions": [
+            {
+              "tool": "release_payment",
+              "inspection_points": 90,
+              "outcome": "DENIED",
+              "http_status": 403,
+              "reason": "SETTLE_DENIED",
+              "unmet": [
+                "verification_below_threshold",
+                "check_area_clear",
+                "job_not_verified"
+              ],
+              "simulated_spent_cents": 0
+            },
+            {
+              "tool": "release_payment",
+              "inspection_points": 100,
+              "outcome": "OK",
+              "http_status": 200,
+              "reason": null,
+              "unmet": [],
+              "simulated_spent_cents": 7200
+            }
+          ]
+        },
+        {
+          "test": "test_new_failed_reinspection_cannot_pay_from_old_success",
+          "file": "tests/test_settlement.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "single-settlement",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_two_connections_pay_only_once[True]",
+          "file": "tests/test_settlement.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_two_connections_pay_only_once[False]",
+          "file": "tests/test_settlement.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_paid_before_resolve_long_offline_model_recovers_once",
+          "file": "tests/test_runtime_recovery.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "human-decision",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_partial_completion_denial_becomes_one_operator_choice_then_separate_rework",
+          "file": "tests/test_operator.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_choice_and_rework_faults_roll_back_without_unblocking_proof",
+          "file": "tests/test_operator.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "case-scope",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_cross_district_records_are_hidden_from_operator_and_service",
+          "file": "tests/test_api_auth.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_direct_operation_scope_is_enforced_before_saved_replay",
+          "file": "tests/test_investigation_repair.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "model-denial-override",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_spending_tools_accept_saved_references_and_reject_forged_authority[dispatch_vendor-valid0-forged0]",
+          "file": "tests/test_greenlight_schema.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_spending_tools_accept_saved_references_and_reject_forged_authority[release_payment-valid1-forged1]",
+          "file": "tests/test_greenlight_schema.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_spending_tools_accept_saved_references_and_reject_forged_authority[request_rework-valid2-forged2]",
+          "file": "tests/test_greenlight_schema.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_identical_settlement_proposal_depends_on_authoritative_findings",
+          "file": "tests/test_policy_lab.py",
+          "status": "passed",
+          "observed_decisions": [
+            {
+              "tool": "release_payment",
+              "inspection_points": 90,
+              "outcome": "DENIED",
+              "http_status": 403,
+              "reason": "SETTLE_DENIED",
+              "unmet": [
+                "verification_below_threshold",
+                "check_area_clear",
+                "job_not_verified"
+              ],
+              "simulated_spent_cents": 0
+            },
+            {
+              "tool": "release_payment",
+              "inspection_points": 100,
+              "outcome": "OK",
+              "http_status": 200,
+              "reason": null,
+              "unmet": [],
+              "simulated_spent_cents": 7200
+            }
+          ]
+        },
+        {
+          "test": "test_financial_routes_reject_humans_extra_authority_and_foreign_actor",
+          "file": "tests/test_settlement.py",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "id": "resolution-reachability",
+      "status": "passed",
+      "pytest_exit_code": 0,
+      "missing_tests": [],
+      "cases": [
+        {
+          "test": "test_plan_freezes_scope_price_provenance_and_dispatch_once_across_restart",
+          "file": "tests/test_dispatch.py",
+          "status": "passed"
+        },
+        {
+          "test": "test_actual_denial_rework_fresh_fixture_payment_and_close",
+          "file": "tests/test_settlement.py",
+          "status": "passed"
+        }
+      ]
+    }
+  ]
+}

@@ -92,6 +92,10 @@ The scope is deliberate: one seeded scenario, synthetic images, and simulated di
 
 The most useful part of the build was working out the boundary between an agent's judgment and the system's authority. Choosing to wait, refusing a payment, and resuming after a human decision needed as much care as the successful cleanup path. Persisted records and visible evidence made those choices possible to inspect after the agent finished running.
 
+## Steward V2
+
+The first Policy Lab experiment runs offline. It exports the 25 tools available to Steward and exercises the district’s spending, evidence and rework rules against the actual application. One test submits the same settlement request with two different stored findings and checks the resulting ledger in each case. The Greenlight No Target candidate and cloud verification status are recorded alongside the checks. [Run the experiment](governance/greenlight/README.md) · [December results](docs/evaluations/2026-12-01-policy-lab.md) · [Technology roadmap](docs/REINVENT.md)
+
 ## Next
 
 - **Broader evaluation:** run the [22-scenario evaluation](docs/EVALUATION.md) across varied cases and images beyond the seeded couch.

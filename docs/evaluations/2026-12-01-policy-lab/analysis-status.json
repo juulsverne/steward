@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-01",
+  "assumed_platform": "AgentCore Gateway",
+  "target_mode": "No Target",
+  "target_deployed": false,
+  "tools": {
+    "codex": "0.172.0",
+    "aws_greenlight_toolkit_source": "0.2.1",
+    "codex_plugin_installed": false,
+    "dogwood_required": "1.1.0",
+    "dogwood_installed": false
+  },
+  "toolkit_archive_sha256": "3bf8bee2ca2b3931470fd9b3b8809467b63a895ecd0f3e225913e94c1ab693b4",
+  "input_sha256": {
+    "candidate.dw": "1cc0616945809a60ff595c67d3409c6dc3be70d0348b1016ae2ae48b97ee282e",
+    "checks.json": "b617c5c93d3db5da7a089a466e072b13bf727a19021a8f83be2ae1b783aee279",
+    "dispatch.trace": "5adb2731e9ce6d49ddbe1d5f8f26e223e430bc237eb404eb6732388e425fc69a",
+    "requirements.json": "7cc56939777a85aa136419312f70b8d4415f6bc32bc5a171f8afa315f7d51844",
+    "tools.json": "1f98a6fb2f0a9054d58be826991f17ecfb533c2c934adcc0e12e5b8f712516e3"
+  },
+  "no_target_schema_target": {
+    "status": "blocked",
+    "reason": "dogwood_missing"
+  },
+  "dogwood_validation": {
+    "status": "not_run"
+  },
+  "dogwood_replay": {
+    "status": "not_run",
+    "fixture": "synthetic"
+  },
+  "greenlight_analysis": {
+    "status": "not_run",
+    "account_access": "unverified",
+    "connector_identity": "authentication_failed",
+    "local_sts_preflight": "NoCredentialsError",
+    "approved_results_bucket": false,
+    "service_verdicts": [],
+    "service_counterexamples": []
+  }
+}
