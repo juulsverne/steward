@@ -51,6 +51,12 @@ def test_manifest_check_detects_stale_or_missing_files_without_writing(tmp_path)
     assert path.read_text() == "{}"
 
 
+def test_default_manifest_check_is_independent_of_working_directory(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    assert main(["--check"]) == 0
+    assert not any(tmp_path.iterdir())
+
+
 @pytest.mark.parametrize(("tool", "valid", "forged"), [
     ("dispatch_vendor", {"plan_id": "p1", "vendor_id": "v1", "expected_issue_revision": 1},
      {"price_cents": 1, "budget_cents": 100000}),

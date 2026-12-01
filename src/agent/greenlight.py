@@ -7,7 +7,8 @@ from pathlib import Path
 
 from .tools.protocol import OPERATIONS
 
-DEFAULT_MANIFEST = Path("governance/greenlight/tools.json")
+# Anchor to the repository root (src/agent/greenlight.py -> repo) so checks work from any cwd.
+DEFAULT_MANIFEST = Path(__file__).resolve().parents[2] / "governance" / "greenlight" / "tools.json"
 
 
 def tool_manifest() -> dict:
