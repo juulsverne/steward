@@ -51,3 +51,6 @@ scripts/mac-session.sh
 # Frontend build artifacts
 frontend/node_modules/
 frontend/dist/
+
+# Greenlight's local profile, run data, reports and exports
+.greenlight/

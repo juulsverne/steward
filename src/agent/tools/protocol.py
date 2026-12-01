@@ -126,6 +126,28 @@ class Operation:
     def path_fields(self) -> tuple[str, ...]:
         return tuple(re.findall(r"\{(\w+)\}", self.path))
 
+    def input_schema(self) -> dict:
+        """Model-facing JSON Schema, including the transport's scalar and collection bounds."""
+        schema = self.model.model_json_schema()
+
+        def bounds(node):
+            if isinstance(node, dict):
+                if node.get("type") == "string":
+                    node["maxLength"] = min(node.get("maxLength", 2000), 2000)
+                if node.get("type") == "array":
+                    node["maxItems"] = min(node.get("maxItems", 64), 64)
+                for name, prop in node.get("properties", {}).items():
+                    if name.endswith("_id") and prop.get("type") == "string":
+                        prop["pattern"] = r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,199}$"
+                for value in node.values():
+                    bounds(value)
+            elif isinstance(node, list):
+                for value in node:
+                    bounds(value)
+
+        bounds(schema)
+        return schema
+
     def command(self, values: dict) -> Command:
         value = self.model.model_validate_json(input_json(values))
         values = value.model_dump(mode="json", exclude_unset=True)

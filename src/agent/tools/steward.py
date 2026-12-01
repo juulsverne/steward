@@ -27,28 +27,10 @@ class StewardAgentTool(AgentTool):
 
     @property
     def tool_spec(self) -> ToolSpec:
-        schema = self.operation.model.model_json_schema()
-
-        def bounds(node):
-            if isinstance(node, dict):
-                if node.get("type") == "string":
-                    node["maxLength"] = min(node.get("maxLength", 2000), 2000)
-                if node.get("type") == "array":
-                    node["maxItems"] = min(node.get("maxItems", 64), 64)
-                for name, prop in node.get("properties", {}).items():
-                    if name.endswith("_id") and prop.get("type") == "string":
-                        prop["pattern"] = r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,199}$"
-                for value in node.values():
-                    bounds(value)
-            elif isinstance(node, list):
-                for value in node:
-                    bounds(value)
-
-        bounds(schema)
         return {
             "name": self.tool_name,
             "description": self.operation.description,
-            "inputSchema": {"json": schema},
+            "inputSchema": {"json": self.operation.input_schema()},
         }
 
     async def stream(
